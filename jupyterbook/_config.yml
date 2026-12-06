@@ -18,13 +18,14 @@ parse:
 
 sphinx:
   config:
+    nb_execution_raise_on_error: true
     mathjax_path: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 
 repository:
   url                       : "https://github.com/underworldcode/stripy"  # Online location of your book's source code
   path_to_book              : "jupyterbook/"
-  branch                    : "dev"                                    # Which branch of the repository should be used when creating links (optional)
+  branch                    : "master"                                 # Which branch of the repository should be used when creating links (optional)
 
 launch_buttons:
   # jupyterhub_url: "https://phys3070.rses.geoscience.education"  # The URL for your JupyterHub. 
@@ -32,10 +33,13 @@ launch_buttons:
   binderhub_url:  "https://mybinder.org"  # The URL of the BinderHub (e.g., https://mybinder.org)
   thebe                     : true 
 
+# Notebooks are stored without outputs and always re-executed, so the
+# published pages reflect the current stripy. A cell error fails the build
+# (sphinx: nb_execution_raise_on_error) rather than publishing a traceback.
 execute:
-  execute_notebooks: 'auto'
-  allow_errors : true # If `False`, when a code cell raises an error the execution is stopped, otherwise all cells are always run.
-  timeout: 180
+  execute_notebooks: 'force'
+  allow_errors : false
+  timeout: 300
 
 
 

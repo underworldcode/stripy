@@ -6,6 +6,8 @@
  - Replace NumPy aliases removed in NumPy 1.24 (`np.int`, `np.bool`) for NumPy 2.x compatibility.
  - Fix the release wheel workflow for `actions/upload-artifact@v4` (unique per-job artifact names).
  - Meson build robustness fixes and CI modernisation; remove the obsolete `numpy.distutils` `setup.py` build path.
+ - Fix `permute=True` retries (after a collinear `ier=-2`) compounding permutations, which returned nodes and fields in the wrong order; a successful final retry no longer raises.
+ - Documentation: one `docs.yml` workflow builds the jupyter-book and pdoc API reference and deploys both together (book at `/`, API at `/api/`); notebooks are re-executed on every build and a cell error fails the build. Notebooks updated for NumPy 2.x / Matplotlib 3.9.
 
 ## 2.1.0 
 

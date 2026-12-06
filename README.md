@@ -21,16 +21,10 @@ _Sample images created with `stripy` illustrating the meshing capability: ocean 
 There are two matching sets of `stripy` notebooks - one set for [Cartesian Triangulations](#Cartesian) and one for [Spherical Triangulations](#Spherical). For most geographical applications, the spherical triangulations are the natural choice as they expect longitude and latitude coordinates (admittedly in radians).  There are some worked examples
 which use the companion package litho1pt0
 
-### Stable code 
+  - Documentation / Notebooks: [https://underworldcode.github.io/stripy/](https://underworldcode.github.io/stripy/)
+  - API documentation: [https://underworldcode.github.io/stripy/api/](https://underworldcode.github.io/stripy/api/)
 
-  - Documentation / Notebooks [https://underworldcode.github.io/stripy/2.0.5b2](https://underworldcode.github.io/stripy/2.0.5b2)
-  - API documentation [https://underworldcode.github.io/stripy/2.0.5b2_api](https://underworldcode.github.io/stripy/2.0.5b2_api)
-
-### Bleeding edge code 
-
-
-  - Documentation / Notebooks [https://underworldcode.github.io/stripy/2.1.0b1](https://underworldcode.github.io/stripy/2.1.0b1)
-  - API documentation [https://underworldcode.github.io/stripy/2.1.0b1_api](https://underworldcode.github.io/stripy/2.1.0b1_api)
+Both are rebuilt from `master` on every push (see `.github/workflows/docs.yml`).
 
 For previous versions, see the [changelog](Changelog.md)
 
