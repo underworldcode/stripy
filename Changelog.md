@@ -7,6 +7,8 @@
  - Fix the release wheel workflow for `actions/upload-artifact@v4` (unique per-job artifact names).
  - Meson build robustness fixes and CI modernisation; remove the obsolete `numpy.distutils` `setup.py` build path.
  - Fix `permute=True` retries (after a collinear `ier=-2`) compounding permutations, which returned nodes and fields in the wrong order; a successful final retry no longer raises.
+ - Fix spherical triangulations of symmetric node sets (e.g. `triangulated_soccerball_mesh`) occasionally hanging in STRIPACK or failing with `ierr=815` when a node was inserted next to its antipode ([#120](https://github.com/underworldcode/stripy/issues/120)): triangulation now starts from four nodes enclosing the origin.
+ - Fix `sTriangulation.identify_vertex_neighbours`, which returned the neighbours of the wrong vertex.
  - Require Python >= 3.10 (3.9 is end-of-life); macOS arm64 wheels now built on macos-15 (macos-14 runners retired), so they need macOS 15+.
  - Documentation: one `docs.yml` workflow builds the jupyter-book and pdoc API reference and deploys both together (book at `/`, API at `/api/`); notebooks are re-executed on every build and a cell error fails the build. Notebooks updated for NumPy 2.x / Matplotlib 3.9.
 
