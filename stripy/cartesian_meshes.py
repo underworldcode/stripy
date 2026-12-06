@@ -46,7 +46,6 @@ class square_border(_cartesian.Triangulation):
         x = np.concatenate([xcoords[1:-1], xcoords[1:-1], vy*xmin, vy*xmax], axis=0)
         y = np.concatenate([vx*ymin, vx*ymax, ycoords[1:-1], ycoords[1:-1]], axis=0)
 
-        print (x.shape, y.shape)
 
         xy = np.column_stack([x, y])
 

@@ -173,17 +173,18 @@ class Triangulation(object):
         # Deal with collinear issue
 
         if self.permute:
-            niter = 0
-            ierr = -2
-            while ierr == -2 and niter < 5:
+            # Retry with a fresh permutation of the *original* points each
+            # time: the stored permutation must map back to the caller's
+            # ordering, so permutations must not compound across retries.
+            # An ier of -2 that survives every attempt is reported below.
+            x0, y0 = x, y
+            for _attempt in range(5):
                 p, ip = self._generate_permutation(npoints)
-                x = x[p]
-                y = y[p]
+                x = x0[p]
+                y = y0[p]
                 lst, lptr, lend, ierr = _tripack.trmesh(x, y)
-                niter += 1
-
-            if niter >= 5:
-                raise ValueError(_ier_codes[-2])
+                if ierr != -2:
+                    break
         else:
             p = np.arange(0, npoints)
             ip = p
