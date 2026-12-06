@@ -25,8 +25,8 @@ jobs:
           - os: ubuntu-latest
           - os: windows-latest
           # Apple-silicon (arm64) only; Intel-mac (x86_64) users are served by conda.
-          - os: macos-14
-            macos_target: "14.0"
+          - os: macos-15
+            macos_target: "15.0"
 
     steps:
       - uses: actions/checkout@v4
@@ -46,14 +46,14 @@ jobs:
           # pip fall back to the newest scipy that ships one.
           CIBW_ENVIRONMENT_LINUX: "PIP_ONLY_BINARY=scipy"
           CIBW_ENVIRONMENT_WINDOWS: "CFLAGS='-lquadmath' PIP_ONLY_BINARY=scipy"
-          # Homebrew's gfortran on the macos-14 runner targets the runner's
+          # Homebrew's gfortran on the macos runner targets the runner's
           # macOS version, so the libgfortran/libquadmath that delocate bundles
           # require that minimum. Match MACOSX_DEPLOYMENT_TARGET to the runner or
           # delocate rejects the wheel ("Library dependencies do not satisfy
           # target MacOS version"). (This does raise the wheel's minimum macOS;
           # a portable gfortran targeting an older macOS could lower it later.)
           CIBW_ENVIRONMENT_MACOS: "MACOSX_DEPLOYMENT_TARGET=${{ matrix.macos_target }} PIP_ONLY_BINARY=scipy"
-          CIBW_PROJECT_REQUIRES_PYTHON: ">=3.9"
+          CIBW_PROJECT_REQUIRES_PYTHON: ">=3.10"
           CIBW_ARCHS: 'auto64'
           # Use the modern manylinux/musllinux images (GCC 12). The default
           # manylinux2014 image ships GCC 10.2, but recent NumPy only publishes
