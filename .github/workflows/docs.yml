@@ -48,10 +48,14 @@ jobs:
       # (np.int, size-1 array -> scalar assignment, pkg_resources, distutils).
       # Fixed upstream in litho1pt0 1.6.0: once released, drop this step,
       # jupyterbook/patches/, and require litho1pt0>=1.6 in requirements.txt.
+      # Steps that import stripy run outside the checkout: from the repo root,
+      # Python would import the uncompiled ./stripy source tree instead of the
+      # installed package.
       - name: Patch litho1pt0 for NumPy 2
+        working-directory: ${{ runner.temp }}
         run: |
           site=$(python -c "import importlib.util as u, os; print(os.path.dirname(os.path.dirname(u.find_spec('litho1pt0').origin)))")
-          patch -p1 -d "$site" < jupyterbook/patches/litho1pt0-numpy2.patch
+          patch -p1 -d "$site" < "$GITHUB_WORKSPACE/jupyterbook/patches/litho1pt0-numpy2.patch"
           python -W error::DeprecationWarning -c "import litho1pt0"
 
       - name: Build jupyter-book
@@ -59,9 +63,10 @@ jobs:
         run: ./build-book.sh
 
       - name: Build API docs (pdoc)
+        working-directory: ${{ runner.temp }}
         run: |
           pdoc --config latex_math=True --html -o _pdoc --force stripy
-          cp -r _pdoc/stripy jupyterbook/_build/html/api
+          cp -r _pdoc/stripy "$GITHUB_WORKSPACE/jupyterbook/_build/html/api"
 
       - name: Upload site (for inspection on PRs)
         if: github.event_name == 'pull_request'
