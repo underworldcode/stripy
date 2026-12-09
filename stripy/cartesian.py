@@ -1102,7 +1102,8 @@ class Triangulation(object):
         b = np.ascontiguousarray(a).view(np.dtype((np.void, a.dtype.itemsize * a.shape[1])))
         segments = np.unique(b).view(a.dtype).reshape(-1, a.shape[1])
 
-        return self._deshuffle_simplices(segments)
+        # order each pair in the caller's numbering, not the internal one
+        return np.sort(self._deshuffle_simplices(segments), axis=1)
 
 
     def segment_midpoints_by_vertices(self, vertices):

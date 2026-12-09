@@ -12,7 +12,8 @@ runs:
       shell: bash
 
     - if: runner.os == 'Linux'
-      run: sudo apt-get install -y ninja-build
+      # refresh the package index first: the runner image's copy can be stale
+      run: sudo apt-get update -q && sudo apt-get install -y ninja-build
       shell: bash
 
     - if: runner.os == 'macOS'

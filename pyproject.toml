@@ -35,7 +35,7 @@ dependencies = [
     # Runtime requirement is intentionally looser than the build requirement:
     # wheels built against NumPy 2.x remain ABI-compatible with older NumPy
     # at runtime, back to the 2.0 backward-compat floor of 1.19.3 (see gh-114).
-    "numpy>=1.19.3",
+    "numpy>=1.25",  # = NPY_TARGET_VERSION in meson.build
 ]
 
 [project.optional-dependencies]
