@@ -9,6 +9,10 @@
  - Fix `permute=True` retries (after a collinear `ier=-2`) compounding permutations, which returned nodes and fields in the wrong order; a successful final retry no longer raises.
  - Fix spherical triangulations of symmetric node sets (e.g. `triangulated_soccerball_mesh`) occasionally hanging in STRIPACK or failing with `ierr=815` when a node was inserted next to its antipode ([#120](https://github.com/underworldcode/stripy/issues/120)): triangulation now starts from four nodes enclosing the origin.
  - Fix `sTriangulation.identify_vertex_neighbours`, which returned the neighbours of the wrong vertex.
+ - Fix `sTriangulation.get_spline_tension_factors` with the default `grad=None`, which shuffled the data twice and returned tensions for the wrong nodes.
+ - `identify_segments` returns each pair as (n1, n2) with n1 < n2 in the caller's numbering (was in the internal numbering).
+ - Wheels pin the NumPy C-API target to 1.25 (`NPY_TARGET_VERSION`) and declare `numpy>=1.25`, the oldest NumPy they run on.
+ - Release workflow triggers only on `release: published`, so concurrent release events can no longer cancel the PyPI upload.
  - Require Python >= 3.10 (3.9 is end-of-life); macOS arm64 wheels now built on macos-15 (macos-14 runners retired), so they need macOS 15+.
  - Documentation: one `docs.yml` workflow builds the jupyter-book and pdoc API reference and deploys both together (book at `/`, API at `/api/`); notebooks are re-executed on every build and a cell error fails the build. Notebooks updated for NumPy 2.x / Matplotlib 3.9.
 

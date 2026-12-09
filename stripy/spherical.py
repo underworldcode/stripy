@@ -724,9 +724,9 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
             raise ValueError("data must be of size {}".format(self.npoints))
 
         p = self._permutation
-        zdata = self._shuffle_field(zdata)
 
         if grad is None:
+            # gradient_xyz takes caller-order data and shuffles it itself
             grad = np.vstack(self.gradient_xyz(zdata, tol=tol))
             grad = grad[:,p] # permute
 
@@ -735,6 +735,8 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
 
         else:
             raise ValueError("gradient should be 'None' or of shape (3,n).")
+
+        zdata = self._shuffle_field(zdata)
 
         sigma, dsmax, ierr = _ssrfpack.getsig(self._x, self._y, self._z, zdata,\
                                               self.lst, self.lptr, self.lend,\
@@ -1217,7 +1219,8 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
         valid = np.where(segments_array[:,0] < segments_array[:,1])[0]
         segments = segments_array[valid,:]
 
-        return self._deshuffle_simplices(segments)
+        # order each pair in the caller's numbering, not the internal one
+        return np.sort(self._deshuffle_simplices(segments), axis=1)
 
 
     def segment_midpoints_by_vertices(self, vertices):
