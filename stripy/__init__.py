@@ -74,7 +74,7 @@ def weighted_average_to_nodes(x1, x2, data, interpolator ):
 
     gridded_data = np.zeros(interpolator.npoints)
     norm         = np.zeros(interpolator.npoints)
-    count        = np.zeros(interpolator.npoints, dtype=np.int)
+    count        = np.zeros(interpolator.npoints, dtype=int)
 
     bcc, nodes = interpolator.containing_simplex_and_bcc(x1, x2)
 
@@ -109,3 +109,6 @@ def remove_duplicate_points(vector_tuple):
     unique_a = np.unique(a.view([('', a.dtype)]*a.shape[1]))
     b = unique_a.view(a.dtype).reshape((unique_a.shape[0], a.shape[1]))
     return list(b.T)
+
+# Keep the test suite out of the pdoc API reference (it also needs pytest to import).
+__pdoc__ = {"tests": False}

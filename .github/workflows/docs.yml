@@ -1,0 +1,84 @@
+name: Docs
+
+# Builds the jupyter-book (executing every notebook against the freshly built
+# stripy) and the pdoc API reference, then publishes both to gh-pages in a
+# single deploy:
+#
+#   https://underworldcode.github.io/stripy/       <- jupyter-book
+#   https://underworldcode.github.io/stripy/api/   <- pdoc API reference
+#
+# Pull requests build (so notebook breakage is caught before merge) but do not
+# deploy. A notebook cell error fails the build (nb_execution_raise_on_error in
+# jupyterbook/_config.yml) instead of publishing a page full of tracebacks.
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # peaceiris/actions-gh-pages pushes to the gh-pages branch
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up build environment (Fortran + ninja)
+        uses: ./.github/workflows/setup-build-env
+
+      - name: Install stripy and doc dependencies
+        run: |
+          pip install -r jupyterbook/requirements.txt
+          pip install .
+
+      # litho1pt0 1.5.0 (latest on PyPI) predates NumPy 2 / Python 3.12
+      # (np.int, size-1 array -> scalar assignment, pkg_resources, distutils).
+      # Fixed upstream in litho1pt0 1.6.0: once released, drop this step,
+      # jupyterbook/patches/, and require litho1pt0>=1.6 in requirements.txt.
+      # Steps that import stripy run outside the checkout: from the repo root,
+      # Python would import the uncompiled ./stripy source tree instead of the
+      # installed package.
+      - name: Patch litho1pt0 for NumPy 2
+        working-directory: ${{ runner.temp }}
+        run: |
+          site=$(python -c "import importlib.util as u, os; print(os.path.dirname(os.path.dirname(u.find_spec('litho1pt0').origin)))")
+          patch -p1 -d "$site" < "$GITHUB_WORKSPACE/jupyterbook/patches/litho1pt0-numpy2.patch"
+          python -W error::DeprecationWarning -c "import litho1pt0"
+
+      - name: Build jupyter-book
+        working-directory: jupyterbook
+        run: ./build-book.sh
+
+      - name: Build API docs (pdoc)
+        working-directory: ${{ runner.temp }}
+        run: |
+          pdoc --config latex_math=True --html -o _pdoc --force stripy
+          cp -r _pdoc/stripy "$GITHUB_WORKSPACE/jupyterbook/_build/html/api"
+
+      - name: Upload site (for inspection on PRs)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-html
+          path: jupyterbook/_build/html
+          retention-days: 7
+
+      - name: Deploy to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: jupyterbook/_build/html

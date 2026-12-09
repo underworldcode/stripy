@@ -46,7 +46,6 @@ class square_border(_cartesian.Triangulation):
         x = np.concatenate([xcoords[1:-1], xcoords[1:-1], vy*xmin, vy*xmax], axis=0)
         y = np.concatenate([vx*ymin, vx*ymax, ycoords[1:-1], ycoords[1:-1]], axis=0)
 
-        print (x.shape, y.shape)
 
         xy = np.column_stack([x, y])
 
@@ -252,7 +251,7 @@ def elliptical_base_mesh_points(axisX, axisY, spacing, remove_artifacts=True):
 
 
     pointsx, pointsy = equal_angles_in_ellipse( spacing, a, b)
-    bmask = np.full_like(pointsx, 0, dtype=np.bool)
+    bmask = np.full_like(pointsx, 0, dtype=bool)
     a -= spacing 
     b -= spacing 
 
@@ -260,7 +259,7 @@ def elliptical_base_mesh_points(axisX, axisY, spacing, remove_artifacts=True):
         points = equal_angles_in_ellipse( spacing, a, b)
         pointsx = np.append(pointsx,points[0])
         pointsy = np.append(pointsy,points[1])
-        bmask   = np.append(bmask, np.full_like(points[0], 1, dtype=np.bool))
+        bmask   = np.append(bmask, np.full_like(points[0], 1, dtype=bool))
         a -= spacing 
         b -= spacing 
 

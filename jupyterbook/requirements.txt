@@ -1,0 +1,15 @@
+# Dependencies for building the stripy jupyter-book (install stripy itself separately).
+# jupyter-book 2.x is a different (MyST/node) tool and cannot read this _config.yml / _toc.yml.
+jupyter-book>=1.0,<2
+pdoc3
+matplotlib
+cartopy
+k3d
+ipywidgets
+xarray
+h5netcdf
+netcdf4
+pyproj
+scipy
+# litho1pt0 1.5.0 needs jupyterbook/patches/litho1pt0-numpy2.patch (applied in CI)
+litho1pt0

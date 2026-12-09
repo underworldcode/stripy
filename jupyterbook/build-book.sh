@@ -1,9 +1,11 @@
 #! /usr/bin/env bash
+set -euo pipefail
 
-jupyter-book build . 
+cd "$(dirname "$0")"
 
-# This is best done by hand so it updates the slides even 
-# if there is no work to be done in rebuilding the book 
+jupyter-book build .
 
+# Interactive k3d figures are referenced by iframe (not via sphinx), so copy
+# them into the built site by hand.
 mkdir -p _build/html/images/k3d
 cp -r images/k3d _build/html/images

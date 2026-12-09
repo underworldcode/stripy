@@ -1,10 +1,9 @@
 # Introduction to Stripy
 
 
-[![Docker Cloud Automated build](https://img.shields.io/docker/cloud/automated/underworldcode/stripy.svg)](https://hub.docker.com/r/underworldcode/stripy)
 [![PyPI](https://img.shields.io/pypi/v/stripy.svg)](https://pypi.org/project/stripy/)
-
-[![pip builds](https://github.com/underworldcode/stripy/workflows/pip%20builds/badge.svg)](https://github.com/underworldcode/stripy/actions?query=workflow%3A%22pip+builds%22)
+[![Build wheels](https://github.com/underworldcode/stripy/actions/workflows/pypi.yml/badge.svg)](https://github.com/underworldcode/stripy/actions/workflows/pypi.yml)
+[![Run tests](https://github.com/underworldcode/stripy/actions/workflows/CI.yml/badge.svg)](https://github.com/underworldcode/stripy/actions/workflows/CI.yml)
 
 
 A Python interface to TRIPACK and STRIPACK Fortran code for (constrained) triangulation in Cartesian coordinates and on a sphere. Stripy is an object-oriented package and includes routines from SRFPACK and SSRFPACK for interpolation (nearest neighbor, linear and hermite cubic) and to evaluate derivatives (Renka 1996a,b and 1997a,b).
@@ -34,7 +33,7 @@ _Sample images created with `stripy` illustrating the meshing capability: ocean 
 ## Links
 
   - [Stripy on Github](https://github.com/underworldcode/stripy)
-  - [API documentation](https://underworldcode.github.io/stripy/2.0.5b2_api)
+  - [API documentation](https://underworldcode.github.io/stripy/api/)
 
 
 
