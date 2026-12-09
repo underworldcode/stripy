@@ -898,9 +898,9 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
             raise ValueError(&#34;data must be of size {}&#34;.format(self.npoints))
 
         p = self._permutation
-        zdata = self._shuffle_field(zdata)
 
         if grad is None:
+            # gradient_xyz takes caller-order data and shuffles it itself
             grad = np.vstack(self.gradient_xyz(zdata, tol=tol))
             grad = grad[:,p] # permute
 
@@ -909,6 +909,8 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
 
         else:
             raise ValueError(&#34;gradient should be &#39;None&#39; or of shape (3,n).&#34;)
+
+        zdata = self._shuffle_field(zdata)
 
         sigma, dsmax, ierr = _ssrfpack.getsig(self._x, self._y, self._z, zdata,\
                                               self.lst, self.lptr, self.lend,\
@@ -1391,7 +1393,8 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
         valid = np.where(segments_array[:,0] &lt; segments_array[:,1])[0]
         segments = segments_array[valid,:]
 
-        return self._deshuffle_simplices(segments)
+        # order each pair in the caller&#39;s numbering, not the internal one
+        return np.sort(self._deshuffle_simplices(segments), axis=1)
 
 
     def segment_midpoints_by_vertices(self, vertices):
@@ -2617,9 +2620,9 @@ simplices is given then the centroids of only those simplices is returned.</p></
         raise ValueError(&#34;data must be of size {}&#34;.format(self.npoints))
 
     p = self._permutation
-    zdata = self._shuffle_field(zdata)
 
     if grad is None:
+        # gradient_xyz takes caller-order data and shuffles it itself
         grad = np.vstack(self.gradient_xyz(zdata, tol=tol))
         grad = grad[:,p] # permute
 
@@ -2628,6 +2631,8 @@ simplices is given then the centroids of only those simplices is returned.</p></
 
     else:
         raise ValueError(&#34;gradient should be &#39;None&#39; or of shape (3,n).&#34;)
+
+    zdata = self._shuffle_field(zdata)
 
     sigma, dsmax, ierr = _ssrfpack.getsig(self._x, self._y, self._z, zdata,\
                                           self.lst, self.lptr, self.lend,\
@@ -2943,7 +2948,8 @@ derivative of F with respect to distance T along the arc.</p></div>
     valid = np.where(segments_array[:,0] &lt; segments_array[:,1])[0]
     segments = segments_array[valid,:]
 
-    return self._deshuffle_simplices(segments)</code></pre>
+    # order each pair in the caller&#39;s numbering, not the internal one
+    return np.sort(self._deshuffle_simplices(segments), axis=1)</code></pre>
 </details>
 <div class="desc"><p>Find all the segments in the triangulation and return an
 array of vertices (n1,n2) where n1 &lt; n2</p></div>

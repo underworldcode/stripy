@@ -1123,7 +1123,8 @@ If not, see <a href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/<
         b = np.ascontiguousarray(a).view(np.dtype((np.void, a.dtype.itemsize * a.shape[1])))
         segments = np.unique(b).view(a.dtype).reshape(-1, a.shape[1])
 
-        return self._deshuffle_simplices(segments)
+        # order each pair in the caller&#39;s numbering, not the internal one
+        return np.sort(self._deshuffle_simplices(segments), axis=1)
 
 
     def segment_midpoints_by_vertices(self, vertices):
@@ -2367,7 +2368,8 @@ to compute gradients at all of the nodes. Both routines have similar accuracy.</
     b = np.ascontiguousarray(a).view(np.dtype((np.void, a.dtype.itemsize * a.shape[1])))
     segments = np.unique(b).view(a.dtype).reshape(-1, a.shape[1])
 
-    return self._deshuffle_simplices(segments)</code></pre>
+    # order each pair in the caller&#39;s numbering, not the internal one
+    return np.sort(self._deshuffle_simplices(segments), axis=1)</code></pre>
 </details>
 <div class="desc"><p>Find all the segments in the triangulation and return an
 array of vertices (n1,n2) where n1 &lt; n2</p></div>
