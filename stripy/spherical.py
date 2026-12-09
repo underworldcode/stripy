@@ -198,30 +198,34 @@ class sTriangulation(object):
         xs, ys, zs = lonlat2xyz(lons, lats)
         lons, lats = xyz2lonlat(xs, ys, zs)
 
-        # Deal with collinear issue
+        # The triangulation is built from an internal ordering of the nodes,
+        # p (internal -> caller's index), with inverse ip. All public
+        # outputs are mapped back through p / ip.
+        #
+        # With permute=True, p is random and a collinear start (ier=-2) is
+        # retried with a fresh permutation of the *original* points each
+        # time: permutations must not compound across retries. An ier of -2
+        # that survives every attempt is reported below.
+        lons0, lats0 = lons, lats
+        for _attempt in range(5 if self.permute else 1):
+            if self.permute:
+                p, _ = self._generate_permutation(npoints)
+            else:
+                p = np.arange(0, npoints)
 
-        if self.permute:
-            # Store permutation vectors to shuffle/deshuffle lons and lats.
-            # Retry with a fresh permutation of the *original* points each
-            # time: the stored permutation must map back to the caller's
-            # ordering, so permutations must not compound across retries.
-            # An ier of -2 that survives every attempt is reported below.
-            lons0, lats0 = lons, lats
-            for _attempt in range(5):
-                p, ip = self._generate_permutation(npoints)
-                lons = lons0[p]
-                lats = lats0[p]
-                # compute cartesian coords on unit sphere.
-                x, y, z = _stripack.trans(lats, lons)
-                lst, lptr, lend, ierr = _stripack.trmesh(x, y, z)
-                if ierr != -2:
-                    break
-        else:
-            p = np.arange(0, npoints)
-            ip = p
+            # Put four nodes that enclose the origin first (see _seed_order).
+            x, y, z = _stripack.trans(lats0[p], lons0[p])
+            p = p[_seed_order(x, y, z)]
+            ip = np.empty_like(p)
+            ip[p] = np.arange(npoints)
+
+            lons = lons0[p]
+            lats = lats0[p]
             # compute cartesian coords on unit sphere.
             x, y, z = _stripack.trans(lats, lons)
             lst, lptr, lend, ierr = _stripack.trmesh(x, y, z)
+            if ierr != -2:
+                break
 
 
         self._permutation = p
@@ -1165,9 +1169,10 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
         Find the neighbour-vertices in the triangulation for the given vertex
         (from the data structures of the triangulation)
         """
-        vertex = self._permutation[vertex]
+        # caller's (0-based) index -> internal index; lend is indexed by node
+        vertex = self._invpermutation[vertex]
 
-        lpl = self.lend[vertex-1]
+        lpl = self.lend[vertex]
         lp = lpl
 
         neighbours = []
@@ -1716,6 +1721,50 @@ F, FX, and FY are the values and partials of a linear function which minimizes Q
 
 
 ## Helper functions for the module
+
+def _seed_order(x, y, z):
+    """
+    Node order for STRIPACK's trmesh that starts with four nodes whose
+    tetrahedron strictly encloses the origin, leaving the other nodes in
+    their given order. Returns the identity when there is no such set
+    (all nodes in one hemisphere, or fewer than five nodes).
+
+    trmesh adds nodes one at a time. Until the nodes added so far enclose
+    the origin, the partial triangulation has a boundary, and a node added
+    next to its exact antipode (common in symmetric meshes, e.g. the
+    icosahedral family) can send TRFIND into an endless loop or corrupt the
+    triangulation (gh-120). Once these four nodes are in, the triangulation
+    covers the sphere and every later node is an interior insertion.
+    Strict enclosure also means no three of the four share a great circle,
+    so the first three are never collinear.
+    """
+    n = x.size
+    order = np.arange(n)
+    if n < 5:
+        return order
+
+    pts = np.column_stack((x, y, z))
+    i0 = 0
+    # roughly 90 degrees from i0, then the node furthest from that great circle
+    i1 = int(np.argmin(np.abs(pts @ pts[i0])))
+    i2 = int(np.argmax(np.abs(pts @ np.cross(pts[i0], pts[i1]))))
+    basis = np.column_stack((pts[i0], pts[i1], pts[i2]))
+    if abs(np.linalg.det(basis)) < 1.0e-6:
+        return order    # all nodes (nearly) on one great circle
+
+    # the origin is strictly inside (i0, i1, i2, k) iff -p_k is a strictly
+    # positive combination of p_i0, p_i1, p_i2
+    coeffs = np.linalg.solve(basis, -pts.T)
+    score = coeffs.min(axis=0)
+    i3 = int(np.argmax(score))
+    if score[i3] < 1.0e-6:
+        return order    # nodes confined to a hemisphere
+
+    first = np.array([i0, i1, i2, i3])
+    rest = np.ones(n, dtype=bool)
+    rest[first] = False
+    return np.concatenate((first, order[rest]))
+
 
 def remove_duplicate_lonlat(lon, lat):
     """
