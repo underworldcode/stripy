@@ -5,6 +5,9 @@ on:
     branches: [master]   # feature branches are covered by the pull_request event
   pull_request:
   release:
+    # Only 'published': created/published/released share a ref and would cancel
+    # each other under the concurrency group, possibly dropping the upload.
+    types: [published]
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref so stale wheel builds don't pile up in

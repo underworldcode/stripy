@@ -44,6 +44,10 @@ incdir_f2py = run_command(py,
 
 inc_np = include_directories(incdir_numpy, incdir_f2py)
 
+# Pin the NumPy C-API target so wheels built against the newest NumPy still
+# import on older NumPy. Keep in step with the numpy floor in pyproject.toml.
+add_project_arguments('-DNPY_TARGET_VERSION=NPY_1_25_API_VERSION', language : 'c')
+
 # Install the pure-Python package, including the shipped example Notebooks that
 # stripy.documentation relies on. The excludes drop common editor/interpreter
 # cruft; note meson matches exact relative paths (no globbing), so these only
