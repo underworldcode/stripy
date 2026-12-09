@@ -109,3 +109,6 @@ def remove_duplicate_points(vector_tuple):
     unique_a = np.unique(a.view([('', a.dtype)]*a.shape[1]))
     b = unique_a.view(a.dtype).reshape((unique_a.shape[0], a.shape[1]))
     return list(b.T)
+
+# Keep the test suite out of the pdoc API reference (it also needs pytest to import).
+__pdoc__ = {"tests": False}
